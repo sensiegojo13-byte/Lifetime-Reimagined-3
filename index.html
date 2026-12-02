@@ -446,11 +446,16 @@ playBtn.addEventListener("click", async () => {
         try {
             await audio.play();
             playBtn.textContent = "Ⅱ";
-        } catch (error) {
-            alert(
-                "Make sure lifetime.mp3 is in the same folder as index.html."
-            );
-        }
+       } catch (error) {
+    console.error("Audio playback failed:", error);
+
+    alert(
+        "Audio failed to play.\n" +
+        "Error: " + error.name + "\n" +
+        error.message + "\n\n" +
+        "File URL: " + audio.currentSrc
+    );
+}
     } else {
         audio.pause();
         playBtn.textContent = "▶";
