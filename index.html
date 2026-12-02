@@ -1,0 +1,513 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lifetime — Ben&Ben</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --blue: #258dff;
+    --yellow: #ffdf62;
+    --dark: #050a19;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        radial-gradient(circle at 15% 15%, #102c60, transparent 40%),
+        radial-gradient(circle at 85% 85%, #4c3c0b, transparent 40%),
+        var(--dark);
+    overflow-x: hidden;
+}
+
+/* Blue and yellow flickering background */
+.glow {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.4;
+    pointer-events: none;
+    animation: flicker 3s infinite alternate;
+}
+
+.blue-glow {
+    background: var(--blue);
+    top: -100px;
+    left: -100px;
+}
+
+.yellow-glow {
+    background: var(--yellow);
+    bottom: -100px;
+    right: -100px;
+    animation-delay: 1.4s;
+}
+
+@keyframes flicker {
+    0% {
+        opacity: 0.2;
+        transform: scale(0.85);
+    }
+    35% {
+        opacity: 0.6;
+    }
+    60% {
+        opacity: 0.3;
+        transform: scale(1.1);
+    }
+    100% {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+}
+
+/* Main player */
+.player {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    padding: 28px 24px;
+    border-radius: 28px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(6, 13, 31, 0.84);
+    backdrop-filter: blur(20px);
+    box-shadow:
+        0 0 35px rgba(37,141,255,0.18),
+        0 0 35px rgba(255,223,98,0.08);
+}
+
+/* Album art */
+.cover {
+    width: 155px;
+    height: 155px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 58px;
+    background: linear-gradient(
+        135deg,
+        var(--blue),
+        #101b3d 50%,
+        var(--yellow)
+    );
+    box-shadow:
+        0 0 25px rgba(37,141,255,0.4),
+        0 0 25px rgba(255,223,98,0.2);
+    animation: coverGlow 4s infinite alternate;
+}
+
+@keyframes coverGlow {
+    0%, 100% {
+        box-shadow: 0 0 22px rgba(37,141,255,0.45);
+    }
+    50% {
+        box-shadow: 0 0 32px rgba(255,223,98,0.6);
+    }
+}
+
+h1 {
+    text-align: center;
+    font-size: 23px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+.artist {
+    text-align: center;
+    color: var(--yellow);
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 24px;
+}
+
+/* Lyrics */
+.lyrics-window {
+    height: 235px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    text-align: center;
+    padding: 20px 8px;
+    margin-bottom: 22px;
+    mask-image: linear-gradient(
+        transparent,
+        black 15%,
+        black 85%,
+        transparent
+    );
+}
+
+.lyrics-window::-webkit-scrollbar {
+    width: 4px;
+}
+
+.lyrics-window::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--blue), var(--yellow));
+    border-radius: 10px;
+}
+
+.lyric {
+    color: rgba(255,255,255,0.35);
+    font-size: 15px;
+    line-height: 1.6;
+    padding: 10px 4px;
+    transition: all 0.3s ease;
+}
+
+.lyric.active {
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow:
+        0 0 10px var(--blue),
+        0 0 18px rgba(255,223,98,0.7);
+    transform: scale(1.03);
+}
+
+/* Progress bar */
+.time-row {
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+#progress {
+    width: 100%;
+    height: 5px;
+    cursor: pointer;
+    accent-color: var(--yellow);
+}
+
+/* Player controls */
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    margin-top: 22px;
+}
+
+button {
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    font-size: 25px;
+    transition: 0.2s;
+}
+
+button:hover {
+    color: var(--yellow);
+    transform: scale(1.12);
+}
+
+#playBtn {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--yellow));
+    color: #061020;
+    font-size: 25px;
+    font-weight: bold;
+    box-shadow: 0 0 22px rgba(37,141,255,0.35);
+}
+
+.footer {
+    margin-top: 25px;
+    text-align: center;
+    color: rgba(255,255,255,0.35);
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+
+@media (max-width: 480px) {
+    .player {
+        padding: 24px 18px;
+    }
+
+    .cover {
+        width: 135px;
+        height: 135px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow blue-glow"></div>
+<div class="glow yellow-glow"></div>
+
+<main class="player">
+
+    <div class="cover">✦</div>
+
+    <h1>Lifetime</h1>
+    <div class="artist">BEN&BEN • REIMAGINED</div>
+
+    <div class="lyrics-window" id="lyricsWindow">
+        <div class="lyric">Lifetime</div>
+    </div>
+
+    <div class="time-row">
+        <span id="currentTime">0:00</span>
+        <span id="duration">0:00</span>
+    </div>
+
+    <input
+        type="range"
+        id="progress"
+        min="0"
+        max="100"
+        value="0"
+        aria-label="Song progress"
+    >
+
+    <div class="controls">
+        <button id="restartBtn" title="Restart">↺</button>
+        <button id="playBtn" title="Play or pause">▶</button>
+        <button id="backBtn" title="Go back 10 seconds">«</button>
+    </div>
+
+    <div class="footer">BLUE × YELLOW</div>
+
+    <audio id="audio" src="lifetime.mp3" preload="metadata"></audio>
+
+</main>
+
+<script>
+
+/* =========================================
+   PUT YOUR LYRICS HERE
+
+   Format:
+   [seconds, "lyric line"],
+
+   Example:
+   [12.143, "Your lyric line"],
+   [16.045, "Next lyric line"],
+
+   Use seconds for the timestamps.
+========================================= */
+
+const lyrics = [
+     [12.143, "Was there a lifetime waiting for us"],
+  [16.045, "in a world where I was yours?"],
+  [21.150, "Paper planes and porcelain"],
+  [26.315, "Smell of rain through the window pane"],
+  [31.450, "And the sight of you"],
+  [33.264, "Oh, you were a good dream"],
+  [39.170, "I was scared to lose you then"],
+  [43.700, "But secrets turn into regrets"],
+  [49.205, "Buried feelings grow"],
+  [51.801, "Oh, you were a good dream"],
+  [57.457, "Was there a lifetime waiting for us"],
+  [61.259, "in a world where I was yours?"],
+  [67.691, "Was it the wrong time, what if we tried"],
+  [71.545, "giving in a little more"],
+  [75.366, "To the warmth we had before?"],
+  [84.180, "Tangled with another's eyes"],
+  [89.394, "Never mind, you were never mine"],
+  [94.513, "Glimpse of me and you"],
+  [97.415, "Oh, you were a good dream"],
+  [101.323, "Smoke and ashes from these letters I’m burning"],
+  [106.438, "No fairytale ending if there was no beginning"],
+  [111.992, "Is it even worth it to reminisce?"],
+  [115.700, "How do you grieve for a love that did not even exist?"],
+  [123.339, "Was there a lifetime waiting for us"],
+  [127.200, "In a world where I was yours?"],
+  [133.581, "Was it the wrong time, what if we tried"],
+  [137.380, "Giving in a little more?"],
+  [141.270, "To the warmth we had before"],
+  [147.294, "Instrumental"],
+
+  [174.251, "Was it too bold of me to assume"],
+  [178.935, "You will catch me, was it just an illusion?"],
+  [184.975, "Say the word, I’ll drive in reverse"],
+  [189.062, "I would spend a lifetime waiting"],
+  [194.285, "for you."],
+  [200.300, "Never mind you were never mine"],
+  [205.727, "Glimpse of me and you"],
+  [208.340, "Oh you were a good dream"],
+  [214.292, "Was there a lifetime waiting for us"],
+  [218.046, "In a world where I was yours?"],
+  [224.476, "Was it the wrong time, what if we tried"],
+  [228.238, "Giving in a little more?"],
+  [234.349, "I'd spend a lifetime waiting in vain"],
+  [238.113, "Just to go back to the way we were before"],
+  [244.550, "Was it the wrong time, what if we tried"],
+  [248.289, "Giving in a little more?"],
+  [252.160, "To the warmth we had before"],
+  [257.257, "Is there a lifetime waiting for us?"],
+  [264.555, "All this time, I have been yours"]
+];
+
+/* Player elements */
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("playBtn");
+const restartBtn = document.getElementById("restartBtn");
+const backBtn = document.getElementById("backBtn");
+const progress = document.getElementById("progress");
+const currentTimeText = document.getElementById("currentTime");
+const durationText = document.getElementById("duration");
+const lyricsWindow = document.getElementById("lyricsWindow");
+
+let lyricElements = [];
+let activeIndex = -1;
+
+/* Display lyrics */
+function renderLyrics() {
+    lyricsWindow.innerHTML = "";
+    lyricElements = [];
+
+    if (lyrics.length === 0) {
+        const message = document.createElement("div");
+        message.className = "lyric";
+        message.textContent = "Add your lyrics in the code";
+        lyricsWindow.appendChild(message);
+        return;
+    }
+
+    lyrics.forEach(line => {
+        const element = document.createElement("div");
+
+        element.className = "lyric";
+        element.textContent = line[1];
+
+        lyricsWindow.appendChild(element);
+        lyricElements.push(element);
+    });
+}
+
+/* Format time */
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+
+    const minutes = Math.floor(seconds / 60);
+    const remaining = Math.floor(seconds % 60);
+
+    return minutes + ":" +
+        String(remaining).padStart(2, "0");
+}
+
+/* Synchronize lyrics with the song */
+function updateLyrics() {
+    if (!lyrics.length) return;
+
+    let index = -1;
+
+    for (let i = 0; i < lyrics.length; i++) {
+        if (audio.currentTime >= lyrics[i][0]) {
+            index = i;
+        } else {
+            break;
+        }
+    }
+
+    if (index === activeIndex) return;
+
+    activeIndex = index;
+
+    lyricElements.forEach((element, i) => {
+        element.classList.toggle("active", i === index);
+    });
+
+    if (index >= 0 && lyricElements[index]) {
+        lyricElements[index].scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+    }
+}
+
+/* Play and pause */
+playBtn.addEventListener("click", async () => {
+    if (audio.paused) {
+        try {
+            await audio.play();
+            playBtn.textContent = "Ⅱ";
+        } catch (error) {
+            alert(
+                "Make sure lifetime.mp3 is in the same folder as index.html."
+            );
+        }
+    } else {
+        audio.pause();
+        playBtn.textContent = "▶";
+    }
+});
+
+/* Restart song */
+restartBtn.addEventListener("click", () => {
+    audio.currentTime = 0;
+    activeIndex = -1;
+
+    audio.play().then(() => {
+        playBtn.textContent = "Ⅱ";
+    }).catch(() => {
+        playBtn.textContent = "▶";
+    });
+});
+
+/* Go back 10 seconds */
+backBtn.addEventListener("click", () => {
+    audio.currentTime = Math.max(0, audio.currentTime - 10);
+});
+
+/* Update time, progress, and lyrics */
+audio.addEventListener("timeupdate", () => {
+    if (audio.duration) {
+        progress.value =
+            (audio.currentTime / audio.duration) * 100;
+    }
+
+    currentTimeText.textContent = formatTime(audio.currentTime);
+
+    updateLyrics();
+});
+
+/* Display duration */
+audio.addEventListener("loadedmetadata", () => {
+    durationText.textContent = formatTime(audio.duration);
+});
+
+/* Seek through the song */
+progress.addEventListener("input", () => {
+    if (audio.duration) {
+        audio.currentTime =
+            (Number(progress.value) / 100) * audio.duration;
+    }
+});
+
+/* Reset play button when song ends */
+audio.addEventListener("ended", () => {
+    playBtn.textContent = "▶";
+});
+
+/* Load lyrics */
+renderLyrics();
+
+</script>
+
+</body>
+</html>
